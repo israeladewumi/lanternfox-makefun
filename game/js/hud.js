@@ -49,7 +49,7 @@ LF.toolStatusText = function toolStatusText(state, tool) {
   if (!LF.toolUnlocked(tool, state.def.number)) return "LOCKED · LV " + tool.unlock;
   if (tool.id === "shears") return state.glow >= 3 ? "READY · GLOW " + state.glow : "GLOW " + state.glow + "/3";
   if (tool.id === "scout") return state.scoutCharges + " FIREFLIES";
-  if (tool.id === "thread") return state.threadCharges + " CHARGE · -500";
+  if (tool.id === "thread") return state.threadCharges + " CHARGE · -5,000";
   if (tool.id === "key") return state.hasKey ? "KEY IN PAW" : state.gate ? "KEY IN A DEAD END" : "NO GATE HERE";
   return tool.cost;
 };
@@ -132,9 +132,10 @@ LF.drawBottomHud = function drawBottomHud(ctx, state, progress) {
 };
 
 LF.drawResultsPanel = function drawResultsPanel(ctx, state, progress) {
-  ctx.fillStyle = "rgba(35,64,46,0.92)";
+  var cx = 430;
+  ctx.fillStyle = "rgba(35,64,46,0.94)";
   ctx.beginPath();
-  ctx.roundRect(240, 150, 800, 360, 18);
+  ctx.roundRect(80, 146, 700, 368, 18);
   ctx.fill();
   ctx.strokeStyle = "#ffd75e";
   ctx.lineWidth = 4;
@@ -142,40 +143,45 @@ LF.drawResultsPanel = function drawResultsPanel(ctx, state, progress) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffd75e";
   ctx.font = "bold 42px Georgia, serif";
-  ctx.fillText(state.def.number >= 24 ? "GARDEN COMPLETE!" : "GATE REACHED!", 640, 212);
+  ctx.fillText(state.def.number >= 24 ? "GARDEN COMPLETE!" : "GATE REACHED!", cx, 208);
   ctx.fillStyle = "#fff7d6";
-  ctx.font = "bold 24px Georgia, serif";
+  ctx.font = "bold 23px Georgia, serif";
   ctx.fillText("LEVEL " + state.def.number + " · " + state.def.name.toUpperCase() +
-    " · MAP " + LF.mapPercent(state) + "% INKED", 640, 250);
+    " · MAP " + LF.mapPercent(state) + "% INKED", cx, 246);
   ctx.font = "bold 21px Georgia, serif";
   ctx.fillText("TIME " + LF.formatClock(state.seconds) + " / PAR " + LF.formatClock(state.par.seconds) +
-    "   ·   STEPS " + state.steps + " / PAR " + state.par.steps, 640, 288);
-  ctx.font = "bold 17px Georgia, serif";
-  ctx.fillText(LF.scoreFormulaText(state), 640, 326);
+    "   ·   STEPS " + state.steps + " / PAR " + state.par.steps, cx, 284);
+  ctx.font = "bold 12px Georgia, serif";
+  ctx.fillText(LF.scoreFormulaText(state), cx, 320);
   var medals = LF.awardMedals(state);
   var kinds = LF.MEDAL_KINDS;
   for (var i = 0; i < kinds.length; i++) {
-    var mx = 500 + i * 140;
+    var mx = 310 + i * 120;
     var earned = medals[kinds[i].id];
     ctx.fillStyle = earned ? "#ffd75e" : "#6b7a6b";
-    ctx.beginPath(); ctx.arc(mx, 386, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx, 380, 34, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#8a6428";
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = "#4a3220";
     ctx.font = "bold 28px Georgia, serif";
-    ctx.fillText(kinds[i].glyph, mx, 396);
+    ctx.fillText(kinds[i].glyph, mx, 390);
     ctx.fillStyle = "#fff7d6";
     ctx.font = "bold 15px Georgia, serif";
-    ctx.fillText(kinds[i].name.toUpperCase(), mx, 442);
+    ctx.fillText(kinds[i].name.toUpperCase(), mx, 436);
   }
-  ctx.font = "bold 22px Georgia, serif";
+  ctx.font = "bold 21px Georgia, serif";
   ctx.fillStyle = "#ffd75e";
-  var nextText = state.def.number >= 24
-    ? "NEXT: GARDEN COMPLETE — ENDLESS HEDGE UNLOCKED · MEDALS " + LF.countMedals(progress) + "/72"
-    : "NEXT: LV " + (state.def.number + 1) + " · " + LF.LEVEL_NAMES[state.def.number].toUpperCase() +
-      " — PRESS ENTER";
-  ctx.fillText(nextText, 640, 484);
+  if (state.def.number >= 24) {
+    ctx.fillText("ENDLESS HEDGE UNLOCKED", cx, 472);
+    ctx.font = "bold 18px Georgia, serif";
+    ctx.fillText("MEDALS " + LF.countMedals(progress) + "/72 · PRESS ENTER", cx, 498);
+  } else {
+    ctx.fillText("NEXT: LV " + (state.def.number + 1) + " · " +
+      LF.LEVEL_NAMES[state.def.number].toUpperCase(), cx, 472);
+    ctx.font = "bold 18px Georgia, serif";
+    ctx.fillText("MEDALS " + LF.countMedals(progress) + "/72 · PRESS ENTER", cx, 498);
+  }
   ctx.textAlign = "left";
 };
 
@@ -224,7 +230,7 @@ LF.drawGardenRow = function drawGardenRow(ctx, progress, gardenIndex, x, y) {
     ctx.fillStyle = "#4a3220";
     ctx.font = "bold 24px Georgia, serif";
     ctx.textAlign = "center";
-    ctx.fillText(unlocked ? String(level) : "?", cx, cy + 2);
+    ctx.fillText(String(level), cx, cy + 2);
     var medals = progress.medals[level] || {};
     var dots = (medals.swift ? "S" : "·") + (medals.surefoot ? "F" : "·") + (medals.lantern ? "L" : "·");
     ctx.font = "bold 13px Georgia, serif";
@@ -244,11 +250,16 @@ LF.drawMedalWall = function drawMedalWall(ctx, progress, x, y) {
   ctx.font = "bold 19px Georgia, serif";
   ctx.textAlign = "left";
   ctx.fillText("MEDAL WALL — 3 PER LEVEL, 72 IN ALL", x + 16, y + 32);
+  ctx.font = "bold 14px Georgia, serif";
+  ctx.fillStyle = "#6b4a2a";
+  ctx.fillText("S", x + 14, y + 71);
+  ctx.fillText("F", x + 14, y + 111);
+  ctx.fillText("L", x + 14, y + 151);
   for (var level = 1; level <= 24; level++) {
     var medals = progress.medals[level] || {};
     var kinds = ["swift", "surefoot", "lantern"];
     for (var k = 0; k < 3; k++) {
-      var mx = x + 24 + (level - 1) * 25;
+      var mx = x + 44 + (level - 1) * 24;
       var my = y + 66 + k * 40;
       ctx.fillStyle = medals[kinds[k]] ? "#ffd75e" : "#ddd0ae";
       ctx.strokeStyle = "#8a6428";

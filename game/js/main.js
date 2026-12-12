@@ -450,7 +450,7 @@ LF.applyStage = function applyStage(game, stage) {
     if (state.firefly) state.firefly.t = 0.55;
     LF.layThread(state);
     state.threadUntil = state.seconds + 99;
-    LF.toast(state, "FIREFLY SCOUT INKS THE MAP AHEAD · THREAD -500");
+    LF.toast(state, "FIREFLY SCOUT INKS THE MAP AHEAD · THREAD -5,000");
     state.toastUntil = state.seconds + 99;
   } else if (stage === 3) {
     LF.stageProgress(game, 17, 41);

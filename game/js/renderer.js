@@ -55,6 +55,9 @@ LF.drawMazeView = function drawMazeView(ctx, state, phase) {
   LF.drawFox(ctx, foxPos.x, foxPos.y, 66, state.fox.facing, phase);
   LF.drawFloaters(ctx, state, cam);
   LF.drawLanternVignette(ctx, state, foxPos);
+  LF.drawBurntLabels(ctx, state, cam);
+  LF.drawExitBeacon(ctx, state, cam, gate);
+  if (state.warden) LF.drawWardenLabel(ctx, state, cam);
   ctx.restore();
   ctx.strokeStyle = "#4a3220";
   ctx.lineWidth = 3;
@@ -65,6 +68,74 @@ LF.drawMazeView = function drawMazeView(ctx, state, phase) {
   ctx.font = "bold 17px Georgia, serif";
   ctx.textAlign = "left";
   ctx.fillText("LV " + state.def.number + " · " + state.def.name.toUpperCase(), view.x + 10, view.y + 21);
+};
+
+LF.drawExitBeacon = function drawExitBeacon(ctx, state, cam, gate) {
+  var view = LF.VIEW;
+  var inView = gate.x > view.x + 40 && gate.x < view.x + view.w - 40 &&
+    gate.y > view.y + 56 && gate.y < view.y + view.h - 30;
+  if (inView || state.finished) return;
+  var solution = LF.solveMaze(state.maze, state.fox, state.maze.exit,
+    state.gateEdgeForSolve());
+  var steps = solution ? solution.length - 1 : 0;
+  var bx = Math.max(view.x + 118, Math.min(view.x + view.w - 118, gate.x));
+  var by = Math.max(view.y + 92, Math.min(view.y + view.h - 34, gate.y));
+  var angle = Math.atan2(gate.y - by, gate.x - bx);
+  ctx.save();
+  ctx.fillStyle = "rgba(107,74,42,0.94)";
+  ctx.strokeStyle = "#ffd75e";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(bx - 112, by - 19, 224, 38, 19); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffd75e";
+  ctx.save();
+  ctx.translate(bx - 88, by);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(13, 0); ctx.lineTo(-7, -8); ctx.lineTo(-3, 0); ctx.lineTo(-7, 8);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fff7d6";
+  ctx.fillText("EXIT GATE · " + steps + " STEPS", bx + 14, by + 6);
+  ctx.restore();
+};
+
+LF.drawBurntLabels = function drawBurntLabels(ctx, state, cam) {
+  var view = LF.VIEW;
+  for (var i = 0; i < state.shortcutsBurnt.length; i++) {
+    var cut = state.shortcutsBurnt[i];
+    var p = LF.cellToScreen(state, cam, cut.x1, cut.y1);
+    if (p.x < view.x + 70 || p.x > view.x + view.w - 70 ||
+        p.y < view.y + 40 || p.y > view.y + view.h - 40) continue;
+    ctx.save();
+    ctx.fillStyle = "rgba(58,36,21,0.94)";
+    ctx.strokeStyle = "#ff8c42";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(p.x - 66, p.y + 14, 132, 24, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffd75e";
+    ctx.font = "bold 13px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("SHORTCUT BURNT", p.x, p.y + 30);
+    ctx.restore();
+  }
+};
+
+LF.drawWardenLabel = function drawWardenLabel(ctx, state, cam) {
+  var view = LF.VIEW;
+  var wp = LF.cellToScreen(state, cam, state.warden.x, state.warden.y);
+  if (wp.x < view.x + 60 || wp.x > view.x + view.w - 60 ||
+      wp.y < view.y + 40 || wp.y > view.y + view.h - 44) return;
+  ctx.save();
+  ctx.fillStyle = "rgba(22,40,28,0.92)";
+  ctx.strokeStyle = "#ffd75e";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(wp.x - 62, wp.y + 34, 124, 24, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffd75e";
+  ctx.font = "bold 13px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillText("HEDGE WARDEN", wp.x, wp.y + 51);
+  ctx.restore();
 };
 
 LF.drawMazeCell = function drawMazeCell(ctx, state, cam, x, y, phase) {
@@ -86,6 +157,23 @@ LF.drawMazeCell = function drawMazeCell(ctx, state, cam, x, y, phase) {
     var sx = px + 8 + LF.hashSpeckle(x, y, i) * 48;
     var sy = py + 8 + LF.hashSpeckle(y, x, i + 9) * 48;
     ctx.beginPath(); ctx.arc(sx, sy, 2.4, 0, Math.PI * 2); ctx.fill();
+  }
+  if (LF.hashSpeckle(x, y, 31) > 0.55) {
+    ctx.fillStyle = "rgba(160,128,92,0.40)";
+    ctx.beginPath();
+    ctx.ellipse(px + 20 + LF.hashSpeckle(x, y, 32) * 32,
+      py + 20 + LF.hashSpeckle(y, x, 33) * 32, 11, 6, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(90,130,70,0.55)";
+  ctx.lineWidth = 2;
+  for (var g = 0; g < 3; g++) {
+    var gx = px + 10 + LF.hashSpeckle(x, y, 40 + g) * 52;
+    var gy = py + 14 + LF.hashSpeckle(y, x, 44 + g) * 46;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx - 3, gy - 8, gx - 6, gy - 11);
+    ctx.moveTo(gx + 4, gy); ctx.quadraticCurveTo(gx + 5, gy - 9, gx + 9, gy - 12);
+    ctx.stroke();
   }
   var wall = 17;
   if (cell.walls[0]) LF.drawHedgeBar(ctx, px, py, view.cell, wall, x, y, 0, garden);
@@ -112,6 +200,18 @@ LF.drawHedgeBar = function drawHedgeBar(ctx, px, py, w, h, x, y, side, garden) {
     var sx = px + 4 + LF.hashSpeckle(x + side, y, i) * Math.max(4, w - 8);
     var sy = py + 4 + LF.hashSpeckle(y, x + side, i + 4) * Math.max(4, h - 8);
     ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  for (var j = 0; j < 4; j++) {
+    var lx = px + 5 + LF.hashSpeckle(x + side, y, 50 + j) * Math.max(4, w - 10);
+    var ly = py + 5 + LF.hashSpeckle(y, x + side, 55 + j) * Math.max(4, h - 10);
+    ctx.fillStyle = garden.hedgeLight;
+    ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, Math.PI * 2); ctx.fill();
+    if (LF.hashSpeckle(x, y + side, 60 + j) > 0.68) {
+      ctx.fillStyle = garden.accent;
+      ctx.beginPath(); ctx.arc(lx, ly, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffd75e";
+      ctx.beginPath(); ctx.arc(lx, ly, 1.2, 0, Math.PI * 2); ctx.fill();
+    }
   }
 };
 
@@ -177,10 +277,9 @@ LF.drawBurntShortcut = function drawBurntShortcut(ctx, state, x, y, px, py, phas
       var ey = py + 20 + LF.hashSpeckle(y, x, j + 30) * 24;
       ctx.beginPath(); ctx.arc(ex, ey, 2.6 + Math.sin(phase * 8 + j), 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = "#fff7d6";
+    ctx.fillStyle = "#ffd75e";
     ctx.font = "bold 11px Georgia, serif";
     ctx.textAlign = "center";
-    ctx.fillText("BURNT", px + 32, py + 58);
   }
 };
 
@@ -300,10 +399,10 @@ LF.drawParchmentMap = function drawParchmentMap(ctx, state, phase) {
       }
     }
   }
-  LF.drawMapMarkers(ctx, state, mapX, mapY, cell, phase);
+  LF.drawMapMarkers(ctx, state, mapX, mapY, cell, phase, mapSize);
 };
 
-LF.drawMapMarkers = function drawMapMarkers(ctx, state, mapX, mapY, cell, phase) {
+LF.drawMapMarkers = function drawMapMarkers(ctx, state, mapX, mapY, cell, phase, mapSize) {
   function at(x, y) { return { x: mapX + (x + 0.5) * cell, y: mapY + (y + 0.5) * cell }; }
   var i, p;
   for (i = 0; i < state.glowOrbs.length; i++) {
@@ -326,10 +425,17 @@ LF.drawMapMarkers = function drawMapMarkers(ctx, state, mapX, mapY, cell, phase)
   ctx.strokeStyle = "#b8860b";
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(7, cell * 0.55), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  var pillX = Math.max(mapX + 30, Math.min(mapX + mapSize - 30, p.x));
+  if (state.fox.x === state.maze.exit.x && state.fox.y === state.maze.exit.y) {
+    pillX = Math.max(mapX + 30, pillX - 52);
+  }
+  var pillY = Math.max(mapY + 14, Math.min(mapY + mapSize - 14, p.y));
   ctx.fillStyle = "#6b4a2a";
-  ctx.font = "bold " + Math.max(10, cell * 0.8) + "px Georgia, serif";
+  ctx.beginPath(); ctx.roundRect(pillX - 29, pillY - 12, 58, 24, 12); ctx.fill();
+  ctx.fillStyle = "#ffd75e";
+  ctx.font = "bold 14px Georgia, serif";
   ctx.textAlign = "center";
-  ctx.fillText("G", p.x, p.y + 4);
+  ctx.fillText("EXIT", pillX, pillY + 5);
   if (state.warden && LF.isExplored(state, state.warden.x, state.warden.y)) {
     p = at(state.warden.x, state.warden.y);
     ctx.fillStyle = "#23402e";
@@ -345,5 +451,5 @@ LF.drawMapMarkers = function drawMapMarkers(ctx, state, mapX, mapY, cell, phase)
   ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(6, cell * 0.5), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#33241a";
   ctx.font = "bold 10px Georgia, serif";
-  ctx.fillText("FOX", p.x, p.y - Math.max(9, cell * 0.7));
+  ctx.fillText("FOX", p.x, p.y < mapY + 26 ? p.y + Math.max(16, cell) : p.y - Math.max(9, cell * 0.7));
 };

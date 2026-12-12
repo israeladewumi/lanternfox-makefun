@@ -4,9 +4,9 @@ var LF = window.LF;
 
 LF.computeScore = function computeScore(state) {
   var mapPct = LF.mapPercent(state);
-  var base = 50000 + state.glowBanked * 500 + state.secretsFound * 2000 + mapPct * 50;
+  var base = 500000 + state.glowBanked * 5000 + state.secretsFound * 20000 + mapPct * 500;
   var multiplied = base * state.def.garden.multiplier;
-  var deductions = Math.floor(state.seconds) * 40 + state.steps * 15 + state.threadUses * 500;
+  var deductions = Math.floor(state.seconds) * 400 + state.steps * 150 + state.threadUses * 5000;
   return Math.max(0, multiplied - deductions);
 };
 
@@ -14,10 +14,10 @@ LF.scoreFormulaText = function scoreFormulaText(state) {
   var mapPct = LF.mapPercent(state);
   var mult = state.def.garden.multiplier;
   return "SCORE " + LF.formatNumber(LF.computeScore(state)) +
-    " = (50,000 + GLOW " + state.glowBanked + "x500 + SECRETS " + state.secretsFound +
-    "x2,000 + MAP " + mapPct + "x50) x" + mult +
-    " - " + Math.floor(state.seconds) + "s x40 - " + state.steps + " x15" +
-    (state.threadUses ? " - THREAD " + state.threadUses + "x500" : "");
+    " = (500,000 + GLOW " + state.glowBanked + "x5,000 + SECRETS " + state.secretsFound +
+    "x20,000 + MAP " + mapPct + "x500) x" + mult +
+    " - " + Math.floor(state.seconds) + "s x400 - " + state.steps + " x150" +
+    (state.threadUses ? " - THREAD " + state.threadUses + "x5,000" : "");
 };
 
 LF.formatNumber = function formatNumber(n) {

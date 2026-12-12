@@ -123,10 +123,16 @@ LF.drawGoldenGate = function drawGoldenGate(ctx, cx, cy, size, open, phase) {
   for (var i = 0; i < 4; i++) {
     ctx.beginPath(); ctx.moveTo(-15, 2 + i * 7); ctx.lineTo(15, 2 + i * 7); ctx.stroke();
   }
-  ctx.fillStyle = "#fff7d6";
+  var labelY = -40 - Math.sin(phase * 4) * 2;
+  ctx.fillStyle = "#6b4a2a";
+  ctx.beginPath(); ctx.roundRect(-27, labelY - 13, 54, 24, 12); ctx.fill();
+  ctx.strokeStyle = "#ffd75e";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#ffd75e";
   ctx.font = "bold 15px Georgia, serif";
   ctx.textAlign = "center";
-  ctx.fillText("EXIT", 0, -34 - Math.sin(phase * 4) * 2);
+  ctx.fillText("EXIT", 0, labelY + 5);
   ctx.restore();
 };
 

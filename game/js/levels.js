@@ -35,7 +35,7 @@ LF.TOOLS = [
     blurb: "Burn a shortcut through one hedge" },
   { id: "scout", name: "Firefly Scout", key: "2", unlock: 5, cost: "2 CHARGES",
     blurb: "Firefly inks the map ahead of you" },
-  { id: "thread", name: "Compass Thread", key: "3", unlock: 9, cost: "-500 PTS",
+  { id: "thread", name: "Compass Thread", key: "3", unlock: 9, cost: "-5,000 PTS",
     blurb: "Golden thread on the true route, 5s" },
   { id: "key", name: "Brass Key", key: "4", unlock: 13, cost: "FIND IT",
     blurb: "Opens the locked bramble gate" }

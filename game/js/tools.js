@@ -49,7 +49,7 @@ LF.layThread = function layThread(state) {
   state.threadUses++;
   state.threadPath = LF.solveMaze(state.maze, state.fox, state.maze.exit, state.gateEdgeForSolve());
   state.threadUntil = state.seconds + 5;
-  LF.toast(state, "COMPASS THREAD LAID  (-500 PTS, 5 SECONDS)");
+  LF.toast(state, "COMPASS THREAD LAID  (-5,000 PTS, 5 SECONDS)");
   LF.playCue("thread");
   return true;
 };
