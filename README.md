@@ -1,8 +1,10 @@
 # LANTERNFOX: wrong turns pay
 
-![make.fun bounty](https://make.fun/badge/best-maze-game-20261212-1200.svg)
-![rank](https://make.fun/badge/best-maze-game-20261212-1200/israeladewumi/lanternfox-makefun/rank.svg)
-![reward](https://make.fun/badge/best-maze-game-20261212-1200/israeladewumi/lanternfox-makefun/reward.svg)
+[![make.fun · best-maze-game-20261212-1200](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![rank](https://make.fun/badge/best-maze-game-20261212-1200/israeladewumi/lanternfox-makefun/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![reward](https://make.fun/badge/best-maze-game-20261212-1200/israeladewumi/lanternfox-makefun/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+
+Entered in [Make the best maze game](https://make.fun/bounty/best-maze-game-20261212-1200) on make.fun.
 
 A storybook hedge-maze game where dead ends are not wasted steps: every dead
 end banks **Glow**, and 3 Glow burns a shortcut straight through a hedge.
