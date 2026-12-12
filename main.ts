@@ -2,7 +2,15 @@
 // directory and writes dossier.json with the kit library, byte for byte.
 // Runs twice in the grader sandbox; both runs must write identical bytes,
 // so the copy is sorted and nothing here reads a clock or a random source.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-game.ts";
@@ -21,7 +29,12 @@ function copyTreeSorted(sourceName) {
   for (const entry of entries) {
     const from = join(source, String(entry));
     const to = join(target, String(entry));
-    cpSync(from, to, { recursive: false, force: true });
+    if (statSync(from).isDirectory()) {
+      mkdirSync(to, { recursive: true });
+    } else {
+      mkdirSync(dirname(to), { recursive: true });
+      copyFileSync(from, to);
+    }
   }
 }
 
